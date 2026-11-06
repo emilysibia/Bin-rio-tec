@@ -2,16 +2,20 @@ const mongoose = require('mongoose');
 
 const itemPecaSchema = new mongoose.Schema({
   nomePeca: { type: String, required: true },
-  quantidade: { type: Number, required: true, detaful: 1 },
-  custoUnitario: { type: Number, required: true }
+  quantidade: { type: Number, required: true, default: 1 },
+  custoUnitario: {
+    type: Number,
+    required: true,
+    min: [0, 'O custo unitário não pode ser negativo.']
+  }
 });
 
 const manutencaoSchema = new mongoose.Schema({
-  veiculoPlaca: { type: String, required: true, upperCase: true },
+  veiculoPlaca: { type: String, required: true, uppercase: true },
   tipoManutencao: {
     type: String,
     enum: ['PREVENTIVA', 'CORRETIVA', 'EMERGENCIAL'],
-    dataful: 'PREVENTIVA'
+    default: 'PREVENTIVA'
   },
   custoTotal: { type: Number, required: true },
   pecasSubstituidas: [itemPecaSchema],

@@ -1,27 +1,31 @@
 const express = require('express');
 const cors = require('cors');
-const scaniaRouter = require('../src/routes/scaniaRoutes');
-const mercedesRouter = require('../src/routes/mercedesRoutes');
-const app = express();
-const PORT = 3000;
+const scaniaRoutes = require('./src/routes/scaniaRoutes');
+const mercedesRoutes = require('./src/routes/mercedesRoutes');
 
-//Middlewares
+const app = express();
+const PORT = 3008;
+
+// Middlewares
 app.use(cors());
 app.use(express.json());
+
+// Logger de Requisições
 app.use((req, res, next) => {
-    console.log(`[${new Date().toISOString()}] ${req.method} em ${req.url}`);
+    console.log([${new Date().toISOString()}] ${req.method} em ${req.url});
     next();
 });
 
-//Agrupamento de rotas por montadora
-app.use('/api/v1/telemetria/scania', scaniaRouter);
-app.use('/api/v1/telemetria/mercedes', mercedesRouter);
+// Agrupamento de Rotas por Montadora
+app.use('/api/v1/telemetria/scania', scaniaRoutes);
+app.use('/api/v1/telemetria/mercedes', mercedesRoutes);
 
-//Rota 404
+// Rota 404
 app.use((req, res) => {
-    res.status(404).json({ erro: "Modulo de rota de telemetria nao encontrada."});
+    res.status(404).json({ erro: "Módulo ou Rota de Telemetria não encontrada." });
 });
 
 app.listen(PORT, () => {
-    console.log(`[Binario Tech] Servidor modularizado ativo na porta ${PORT}` );
+    console.log([Binário Tech] Servidor Modularizado Ativo na Porta ${PORT});
 });
+

@@ -1,0 +1,34 @@
+[
+  {
+    "id": 1791571914823,
+    "montadora": "Scania",
+    "placa": "SCA-9988",
+    "descricao": "Superaquecimento de motor",
+    "gravidade": "ALTA",
+    "data_registro": "2026-10-09T18:51:54.823Z"
+  },
+  {
+    "id": 1791571914846,
+    "montadora": "Mercedes-Benz",
+    "placa": "MBB-1122",
+    "descricao": "Troca de pastilhas de freio",
+    "gravidade": "BAIXA",
+    "data_registro": "2026-10-09T18:51:54.846Z"
+  },
+  {
+    "id": 1791572864824,
+    "montadora": "Scania",
+    "placa": "SCA-9988",
+    "descricao": "Superaquecimento de motor",
+    "gravidade": "ALTA",
+    "data_registro": "2026-10-09T19:07:44.824Z"
+  },
+  {
+    "id": 1791572864849,
+    "montadora": "Mercedes-Benz",
+    "placa": "MBB-1122",
+    "descricao": "Troca de pastilhas de freio",
+    "gravidade": "BAIXA",
+    "data_registro": "2026-10-09T19:07:44.849Z"
+  }
+]

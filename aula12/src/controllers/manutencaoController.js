@@ -1,11 +1,10 @@
-const Manutencao = 
-require('../models/Manutencao');
+const Manutencao = require('../models/Manutencao');
 
 const manutencaoController = {
-// Criar Registro com Subdocumentos
-criar: async (req, res) => {
-  try {
-    const novaManutencao = await Manutencao.create(req.body);
+  // Criar Registro com Subdocumentos
+  criar: async (req, res) => {
+    try {
+      const novaManutencao = await Manutencao.create(req.body);
       res.status(201).json(novaManutencao);
     } catch (erro) {
       res.status(400).json({ erro: "Erro ao registrar manutenção", detalhe: erro.message });
@@ -68,11 +67,9 @@ criar: async (req, res) => {
     } catch (erro) {
       res.status(500).json({ erro: "Erro ao excluir registro." });
     }
-  }
-};
+  },
 
-module.exports = manutencaoController;
-
+  // Buscar por Placa (busca parcial, case-insensitive)
   buscarPorPlaca: async (req, res) => {
     try {
       const { placa } = req.params;
@@ -87,6 +84,32 @@ module.exports = manutencaoController;
 
       res.status(200).json(resultados);
     } catch (erro) {
+      console.error("ERRO REAL buscarPorPlaca:", erro);
       res.status(500).json({ erro: "Erro ao buscar manutenções por placa." });
     }
   },
+
+  // Adicionar Peça ($push no array pecasSubstituidas)
+  adicionarPeca: async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { nomePeca, quantidade, custoUnitario } = req.body;
+
+      const atualizado = await Manutencao.findByIdAndUpdate(
+        id,
+        { $push: { pecasSubstituidas: { nomePeca, quantidade, custoUnitario } } },
+        { new: true, runValidators: true }
+      );
+
+      if (!atualizado) {
+        return res.status(404).json({ erro: "Registro de manutenção não encontrado." });
+      }
+
+      res.status(200).json(atualizado);
+    } catch (erro) {
+      res.status(400).json({ erro: "Erro ao adicionar peça.", detalhe: erro.message });
+    }
+  }
+};
+
+module.exports = manutencaoController;

@@ -1,4 +1,4 @@
-=== Início do teste CRUD - Fri Aug  7 12:53:06 AM UTC 2026 ===
+=== Início do teste CRUD - Fri Oct  2 06:53:05 PM UTC 2026 ===
 --- 1) Cadastrando veículo 1 ---
 {
   "id": 3,
@@ -24,9 +24,9 @@ ID do veículo 2: 4
   "mensagem": "Status atualizado com sucesso!",
   "veiculo": {
     "id": 3,
-    "placa": "VWX-5555",
-    "montadora": "Volkswagen",
-    "modelo": "Delivery",
+    "placa": "KLL-9090",
+    "montadora": "Volvo",
+    "modelo": "FH 540",
     "status": "EM_ROTA"
   }
 }
@@ -37,10 +37,10 @@ X-Powered-By: Express
 Content-Type: application/json; charset=utf-8
 Content-Length: 49
 ETag: W/"31-qNvbusEzll80eN5vHaRO13cTRmo"
-Date: Fri, 07 Aug 2026 00:53:06 GMT
+Date: Fri, 02 Oct 2026 18:53:06 GMT
 Connection: keep-alive
 Keep-Alive: timeout=5
 
 {"mensagem":"Veiculo ID 4 removido com sucesso."}
 
-=== Fim do teste CRUD - Fri Aug  7 12:53:06 AM UTC 2026 ===
+=== Fim do teste CRUD - Fri Oct  2 06:53:06 PM UTC 2026 ===

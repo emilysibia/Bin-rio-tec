@@ -1,0 +1,226 @@
+ula 04 - API de Frotas (Binário Tech)
+
+Neste README eu registro como fiz os 8 exercícios da Aula 04. Criei um servidor com Node.js e Express para gerenciar a frota de caminhões e usei o `curl` para testar cada rota.
+
+## O que eu aprendi antes de começar
+
+- O servidor guarda uma lista de caminhões na memória.
+- Eu converso com ele usando verbos HTTP: GET (ler), POST (criar), PUT (substituir tudo), PATCH (alterar uma parte) e DELETE (remover).
+- Cada resposta traz um código de status: 200 (deu certo), 201 (criado), 400 (faltou algum campo) e 404 (ID não existe).
+
+Trabalhei com dois terminais: no primeiro deixei o servidor ligado e no segundo digitei os testes.
+
+---
+
+## Passo 1 - Criei a pasta do projeto
+
+```bash
+cd ~/binario_tech
+mkdir -p aula04
+cd aula04
+npm init -y
+npm install express
+```
+
+- `mkdir -p aula04` criou a pasta.
+- `npm init -y` criou o `package.json`.
+- `npm install express` instalou a biblioteca que cria o servidor.
+
+Na prova, copiei o enunciado para a pasta da prova e li o arquivo:
+
+```bash
+mkdir -p ~/binario_tech/prova_aula04
+cp /var/prova_aula04.txt ~/binario_tech/prova_aula04/
+cat ~/binario_tech/prova_aula04/prova_aula04.txt
+```
+
+---
+
+## Passo 2 - Criei o servidor (frota_api.js)
+
+Abri o arquivo com `nano frota_api.js`, colei o código abaixo e salvei com `Ctrl + O`, `Enter` e `Ctrl + X`.
+
+```js
+const express = require('express');
+const app = express();
+const PORT = 3000;
+
+app.use(express.json());
+
+// Lista de veiculos (fica na memoria)
+let veiculos = [
+    { id: 1, placa: "ABC-1234", montadora: "Scania", modelo: "R450", status: "DISPONIVEL" },
+    { id: 2, placa: "XYZ-9876", montadora: "Mercedes-Benz", modelo: "Actros", status: "EM_ROTA" }
+];
+
+// GET: listar todos (aceita ?status=)
+app.get('/api/v1/veiculos', (req, res) => {
+    const { status } = req.query;
+    if (status) {
+        const filtrados = veiculos.filter(v => v.status.toUpperCase() === status.toUpperCase());
+        return res.status(200).json(filtrados);
+    }
+    res.status(200).json(veiculos);
+});
+
+// GET: buscar um por ID
+app.get('/api/v1/veiculos/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    const veiculo = veiculos.find(v => v.id === id);
+    if (!veiculo) {
+        return res.status(404).json({ erro: "Veiculo nao encontrado na base de dados." });
+    }
+    res.status(200).json(veiculo);
+});
+
+// POST: cadastrar
+app.post('/api/v1/veiculos', (req, res) => {
+    const { placa, montadora, modelo } = req.body;
+    if (!placa || !montadora || !modelo) {
+        return res.status(400).json({ erro: "Campos 'placa', 'montadora' e 'modelo' sao obrigatorios." });
+    }
+    const novoVeiculo = {
+        id: veiculos.length + 1,
+        placa,
+        montadora,
+        modelo,
+        status: "DISPONIVEL"
+    };
+    veiculos.push(novoVeiculo);
+    res.status(201).json(novoVeiculo);
+});
+
+// PATCH: mudar so o status
+app.patch('/api/v1/veiculos/:id/status', (req, res) => {
+    const id = parseInt(req.params.id);
+    const { status } = req.body;
+    const veiculo = veiculos.find(v => v.id === id);
+
+    if (!veiculo) {
+        return res.status(404).json({ erro: "Veiculo nao encontrado." });
+    }
+    if (!status) {
+        return res.status(400).json({ erro: "O campo 'status' e obrigatorio." });
+    }
+
+    veiculo.status = status.toUpperCase();
+    res.status(200).json({ mensagem: "Status atualizado com sucesso!", veiculo });
+});
+
+// DELETE: remover
+app.delete('/api/v1/veiculos/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    const index = veiculos.findIndex(v => v.id === id);
+    if (index === -1) {
+        return res.status(404).json({ erro: "Veiculo nao encontrado." });
+    }
+    veiculos.splice(index, 1);
+    res.status(200).json({ mensagem: `Veiculo ID ${id} removido com sucesso.` });
+});
+
+app.listen(PORT, () => {
+    console.log(`[Binario Tech] API de Frotas rodando em http://localhost:${PORT}`);
+});
+```
+
+---
+
+## Passo 3 - Liguei o servidor
+
+```bash
+node frota_api.js &
+```
+
+O `&` deixa o servidor rodando em segundo plano. Apareceu a mensagem: `[Binario Tech] API de Frotas rodando em http://localhost:3000`.
+
+Para desligar, uso:
+
+```bash
+pkill -f frota_api.js
+```
+
+Descobri que, sempre que eu mudo o `frota_api.js`, preciso desligar e ligar o servidor de novo. Isso também volta a lista para os 2 veículos iniciais.
+
+---
+
+## O que significam as partes do curl
+
+| Parte | O que eu entendi |
+|---|---|
+| `-s` | modo silencioso, sem barra de progresso |
+| `-i` | mostra o status HTTP (200, 201, 404...) |
+| `-X POST` | escolhe o verbo |
+| `-H "Content-Type: application/json"` | avisa que estou enviando JSON |
+| `-d '{...}'` | o corpo (body) que estou enviando |
+| `\| jq .` | deixa a resposta organizada |
+
+---
+
+## Passo 4 - Os 8 exercícios
+
+### Exercício 01 - Buscar o veículo de ID 1
+
+```bash
+curl -s http://localhost:3000/api/v1/veiculos/1 | jq .
+```
+
+Resultado: apareceu o caminhão Scania R450, formatado pelo `jq`.
+
+### Exercício 02 - Cadastrar um Volvo
+
+```bash
+curl -s -i -X POST http://localhost:3000/api/v1/veiculos \
+  -H "Content-Type: application/json" \
+  -d '{"placa":"KLL-9090","montadora":"Volvo","modelo":"FH 540"}'
+```
+
+Resultado: veio `HTTP/1.1 201 Created` e o veículo novo com `"id": 3`.
+
+### Exercício 03 - Cadastrar sem a placa
+
+```bash
+curl -s -i -X POST http://localhost:3000/api/v1/veiculos \
+  -H "Content-Type: application/json" \
+  -d '{"montadora":"Volvo","modelo":"FH 540"}'
+```
+
+Resultado: veio `HTTP/1.1 400 Bad Request` com a mensagem de que placa, montadora e modelo são obrigatórios.
+
+### Exercício 04 - Filtrar por status
+
+```bash
+curl -s "http://localhost:3000/api/v1/veiculos?status=DISPONIVEL" | jq .
+```
+
+Resultado: apareceram só os veículos com status `DISPONIVEL`. Usei aspas na URL por causa do `?`.
+
+### Exercício 05 - Mudar o status do veículo 3
+
+```bash
+curl -s -X PATCH http://localhost:3000/api/v1/veiculos/3/status \
+  -H "Content-Type: application/json" \
+  -d '{"status":"EM_ROTA"}' | jq .
+```
+
+Resultado: veio "Status atualizado com sucesso!" e o veículo 3 com status `EM_ROTA`.
+
+Observação: o veículo 3 só existe porque fiz o Exercício 02 antes. Sem ele, dá erro 404.
+
+### Exercício 06 - Testar um ID que não existe
+
+```bash
+curl -s -i -X PATCH http://localhost:3000/api/v1/veiculos/99/status \
+  -H "Content-Type: application/json" \
+  -d '{"status":"EM_ROTA"}'
+
+curl -s -i -X DELETE http://localhost:3000/api/v1/veiculos/99
+```
+
+Resultado: os dois comandos retornaram `HTTP/1.1 404 Not Found`.
+
+### Exercício 07 - Criei a rota PUT
+
+Entendi a diferença: o PATCH muda só uma parte (como o status), e o PUT substitui o veículo inteiro, então preciso mandar todos os campos.
+
+Abri o `frota_api.js` e colei este bloco antes do `app.listen`
+
