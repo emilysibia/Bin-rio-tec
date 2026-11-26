@@ -3,7 +3,7 @@ echo "=================================================="
 echo "    PIPELINE DE DEPLOY AUTOMATIZADO - BINÁRIO TECH"
 echo "=================================================="
 
-REPO_DIR="$HOME/binario_tech"
+REPO_DIR="$HOME/curso-pbe1/binario_tech"
 APP_NAME="api-cicd"
 PORT=3008
 
@@ -25,6 +25,11 @@ HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:$PORT/api/
 if [ "$HTTP_STATUS" -eq 200 ]; then
   echo -e "\n[SUCESSO] Deploy realizado e verificado com sucesso! HTTP Status 200."
   pm2 list | grep $APP_NAME
+  
+  # Grava data, hora e hash do commit no deploy_history.log
+  COMMIT_HASH=$(git rev-parse --short HEAD)
+  DATA_HORA=$(date "+%Y-%m-%d %H:%M:%S")
+  echo "[$DATA_HORA] Deploy realizado com sucesso - Commit: $COMMIT_HASH" >> $REPO_DIR/aula21/deploy_history.log
 else
   echo -e "\n[FALHA] Smoke Test falhou com status $HTTP_STATUS! Verifique os logs do PM2."
   pm2 logs $APP_NAME --lines 20
